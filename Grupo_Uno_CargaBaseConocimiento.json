@@ -1,0 +1,179 @@
+{
+  "name": "Grupo_Uno_CargaBaseConocimiento",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "e6a466db-0135-415e-bbaf-f5a231748a3e",
+      "name": "Iniciar carga",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const docs = [\n  {\n    \"codigo\": \"KB-01\",\n    \"documento\": \"01 Tipos de reclamos\",\n    \"titulo\": \"Consulta de estado de una factura\",\n    \"texto\": \"Consulta de estado de documento: el proveedor pregunta en que estado se encuentra una factura u otro documento que senala como ya registrado. Datos a extraer: proveedor, folio, fecha, orden de compra y consulta especifica. Area: Cuentas por Pagar, que revisa el estado y registro de facturas; Adquisiciones conserva el seguimiento. Ejemplo: en que estado se encuentra la factura F-910.\"\n  },\n  {\n    \"codigo\": \"KB-02\",\n    \"documento\": \"01 Tipos de reclamos\",\n    \"titulo\": \"Reglas de clasificacion\",\n    \"texto\": \"Se clasifica segun lo que el proveedor solicita, no segun una conclusion no verificada. Los hechos expresados en el correo se separan de los datos obtenidos del ERP. Si el correo contiene mas de un asunto, cada solicitud se registra como item independiente vinculado al correo de origen. Si no hay datos suficientes para identificar documento o proveedor, se usa Informacion ambigua o incompleta y se piden antecedentes. Diferencia de importe solo indica que el proveedor reporto una diferencia, no que exista un error contable.\"\n  },\n  {\n    \"codigo\": \"KB-03\",\n    \"documento\": \"02 Areas responsables\",\n    \"titulo\": \"Asignacion de area responsable\",\n    \"texto\": \"Adquisiciones recibe y organiza los casos, registra el reclamo, pide antecedentes y mantiene el seguimiento. Cuentas por Pagar revisa estado y registro de facturas: le corresponden las consultas de estado. Finanzas revisa diferencias de importe y evalua solicitudes de ajuste o compensacion, con antecedentes de Cuentas por Pagar. Falta de proveedor o folio ambiguo queda en Adquisiciones hasta aclarar. Un correo con varios asuntos se separa y puede originar mas de una derivacion. El seguimiento de un reclamo abierto va al area responsable actual.\"\n  },\n  {\n    \"codigo\": \"KB-04\",\n    \"documento\": \"02 Areas responsables\",\n    \"titulo\": \"Responsabilidad del agente automatizado\",\n    \"texto\": \"El agente puede resumir el mensaje, extraer datos, proponer una categoria y sugerir un area segun las reglas; puede consultar datos autorizados y presentar el resultado con su referencia. El agente no puede decidir si el reclamo procede, aprobar un ajuste, ordenar un pago ni modificar el ERP. Si la asignacion no es clara o hay antecedentes contradictorios, el caso queda pendiente de revision humana.\"\n  },\n  {\n    \"codigo\": \"KB-05\",\n    \"documento\": \"03 Protocolo de derivacion\",\n    \"titulo\": \"Datos minimos y derivacion registrada\",\n    \"texto\": \"Datos minimos del registro: ID del reclamo, proveedor, folio o documento, fecha de recepcion, descripcion objetiva, categoria, estado, area responsable, fecha de derivacion y correo de origen (ID del mensaje o hilo). Una derivacion se considera registrada cuando existe ID de reclamo, area responsable, fecha de derivacion y vinculo recuperable al correo. Enviar un correo sin actualizar estos datos no acredita trazabilidad. Estados: Recibido, En analisis, Pendiente de antecedentes, Derivado, En revision del area, Pendiente de respuesta, Cerrado.\"\n  },\n  {\n    \"codigo\": \"KB-06\",\n    \"documento\": \"03 Protocolo de derivacion\",\n    \"titulo\": \"Situaciones especiales\",\n    \"texto\": \"Folio sin proveedor: no asociar un proveedor solo por el folio; dejar Pendiente de antecedentes y pedir aclaracion. Varios folios o asuntos: un registro por solicitud con referencia comun al correo. Respuesta en hilo abierto: buscar el reclamo previo por hilo; si la coincidencia no es segura, pedir revision. Correo duplicado: revisar ID del mensaje e hilo antes de crear otro reclamo. Falla del ERP: conservar el correo, registrar el error y dejar el caso pendiente, sin inventar el estado del documento. Adjunto ilegible o cuerpo vacio: registrar la excepcion y pedir una nueva copia.\"\n  },\n  {\n    \"codigo\": \"KB-07\",\n    \"documento\": \"04 Alcance y respuestas\",\n    \"titulo\": \"Lo que el agente puede comunicar\",\n    \"texto\": \"El agente puede confirmar la recepcion e indicar el ID de seguimiento, informar el estado de un documento solo si fue consultado en una fuente autorizada, resumir el reclamo separando lo declarado por el proveedor de lo comprobado, pedir datos faltantes concretos, informar que el caso fue derivado solo cuando el area y la fecha esten registradas, y preparar borradores sujetos a revision cuando haya discrepancias, ajustes o compensaciones.\"\n  },\n  {\n    \"codigo\": \"KB-08\",\n    \"documento\": \"04 Alcance y respuestas\",\n    \"titulo\": \"Decisiones humanas y prohibiciones\",\n    \"texto\": \"Requieren decision humana: diferencia de importe o cobro incorrecto, ajuste, nota de credito o compensacion, reclamo con varios asuntos cuando la derivacion no es evidente, datos contradictorios o identificacion dudosa, reclamo sobre una respuesta anterior y cualquier respuesta que comprometa a la empresa. Prohibido: afirmar que un reclamo procede, prometer pagos, fechas o ajustes, modificar facturas o datos maestros, revelar datos de otro proveedor, presentar una consulta fallida como exitosa y declarar cerrado un caso por haber enviado una respuesta automatica.\"\n  },\n  {\n    \"codigo\": \"KB-09\",\n    \"documento\": \"01 Tipos de reclamos\",\n    \"titulo\": \"Diferencia de importe\",\n    \"texto\": \"Diferencia de importe: el proveedor cuestiona un monto, total, cargo o concepto de una factura, por ejemplo cuando el total no coincide con lo registrado. Datos a extraer: proveedor, folio, importe indicado, concepto cuestionado y respaldo adjunto. Area: Finanzas, con antecedentes de Cuentas por Pagar. Solo indica que el proveedor reporto una diferencia, no que exista un error contable. Una persona revisa factura, orden de compra, recepcion y registro para determinar si la diferencia es efectiva.\"\n  },\n  {\n    \"codigo\": \"KB-10\",\n    \"documento\": \"01 Tipos de reclamos\",\n    \"titulo\": \"Consulta sobre una respuesta anterior\",\n    \"texto\": \"Consulta sobre respuesta anterior: el proveedor responde o vuelve a escribir sobre una gestion previa y pide una actualizacion o aclaracion. Datos a extraer: ID del reclamo previo, hilo o ID del correo, folio y respuesta referida. Area: la que figura como responsable actual del caso; Adquisiciones vincula la respuesta al caso existente. Una persona revisa el historial y valida si la respuesta previa resolvio la consulta.\"\n  },\n  {\n    \"codigo\": \"KB-11\",\n    \"documento\": \"02 Areas responsables y 04 Alcance\",\n    \"titulo\": \"Ajustes, notas de credito y compensaciones\",\n    \"texto\": \"Solicitud de ajuste o compensacion: el proveedor pide modificar un importe, emitir o aplicar una nota de credito, compensar una factura con un saldo a favor o realizar un ajuste. Datos a extraer: proveedor, folios relacionados, montos, motivo y documentos de respaldo. Area: Finanzas, que evalua procedencia, monto y autorizacion. Siempre requiere decision humana. El agente no ejecuta cambios, no promete aprobacion ni compensaciones y no modifica facturas; solo registra la solicitud y la deriva.\"\n  },\n  {\n    \"codigo\": \"KB-12\",\n    \"documento\": \"01 Tipos de reclamos\",\n    \"titulo\": \"Correo con varios asuntos\",\n    \"texto\": \"Multiples asuntos: un mismo correo trae dos o mas solicitudes que pueden requerir verificaciones o areas distintas, por ejemplo consultar el estado de F-910 y pedir compensacion por F-913. Datos a extraer: cada folio, motivo y solicitud por separado, con vinculo comun al correo original. Area: segun cada solicitud; una misma comunicacion puede originar mas de una derivacion. Una persona confirma la separacion, la prioridad y las areas cuando la derivacion no es evidente.\"\n  },\n  {\n    \"codigo\": \"KB-13\",\n    \"documento\": \"01 Tipos de reclamos\",\n    \"titulo\": \"Informacion incompleta u otro motivo\",\n    \"texto\": \"Informacion ambigua o incompleta: no es posible identificar con certeza al proveedor, el documento o la solicitud, por ejemplo cuando se menciona un folio sin indicar el proveedor. Se identifica el dato faltante y se piden antecedentes. Area: Adquisiciones, hasta aclarar. Otro por clasificar: el mensaje no encaja claramente en las demas categorias; se registra un resumen literal del motivo.\"\n  }\n];\nreturn docs.map(d => ({ json: d }));"
+      },
+      "id": "2ff63ffe-cb29-407a-ac41-6811fd7c88aa",
+      "name": "Documentos KB (Caso D)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'models/gemini-embedding-001', taskType: 'RETRIEVAL_DOCUMENT', title: $json.titulo, content: { parts: [ { text: $json.texto } ] } }) }}",
+        "options": {}
+      },
+      "id": "a247a0e1-0b2f-4d6b-8567-5e0e94706d41",
+      "name": "Generar embedding (embedContent)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Gemini real (AI Studio)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Une cada vector con su documento y valida la dimensión antes de guardar\nconst docs = $('Documentos KB (Caso D)').all();\nreturn $input.all().map((item, i) => {\n  const values = item.json.embedding?.values;\n  if (!Array.isArray(values) || values.length !== 3072) {\n    throw new Error(`Vector inválido para ${docs[i].json.codigo}: ${values ? values.length : 'sin embedding'} dimensiones`);\n  }\n  return { json: { ...docs[i].json, dimensiones: values.length, vector: '[' + values.join(',') + ']' } };\n});"
+      },
+      "id": "62b780fa-6476-4c4e-97a4-acb7ca52a725",
+      "name": "Preparar fila con vector",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO kb_reclamos_calbuco (codigo, documento, titulo, texto, embedding, modelo)\nVALUES ($1, $2, $3, $4, $5::vector, 'gemini-embedding-001')\nON CONFLICT (codigo) DO UPDATE SET documento = EXCLUDED.documento, titulo = EXCLUDED.titulo,\n  texto = EXCLUDED.texto, embedding = EXCLUDED.embedding, modelo = EXCLUDED.modelo, creado_en = NOW()\nRETURNING codigo, titulo, vector_dims(embedding) AS dimensiones;",
+        "options": {
+          "queryReplacement": "={{ [$json.codigo, $json.documento, $json.titulo, $json.texto, $json.vector] }}"
+        }
+      },
+      "id": "cb960f89-6ec6-4c61-9632-1c09bbd6fc4a",
+      "name": "Guardar en kb_reclamos_calbuco",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        880,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Postgres pgvector (lab_rag)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT codigo, titulo, vector_dims(embedding) AS dimensiones, modelo, creado_en FROM kb_reclamos_calbuco ORDER BY codigo;",
+        "options": {}
+      },
+      "id": "72e5b04e-d20b-4fe9-95f6-55d9d6b6b76e",
+      "name": "Verificar carga",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1100,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Postgres pgvector (lab_rag)"
+        }
+      },
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "Iniciar carga": {
+      "main": [
+        [
+          {
+            "node": "Documentos KB (Caso D)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Documentos KB (Caso D)": {
+      "main": [
+        [
+          {
+            "node": "Generar embedding (embedContent)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar embedding (embedContent)": {
+      "main": [
+        [
+          {
+            "node": "Preparar fila con vector",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar fila con vector": {
+      "main": [
+        [
+          {
+            "node": "Guardar en kb_reclamos_calbuco",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar en kb_reclamos_calbuco": {
+      "main": [
+        [
+          {
+            "node": "Verificar carga",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

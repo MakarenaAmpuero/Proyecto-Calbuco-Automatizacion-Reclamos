@@ -1,0 +1,222 @@
+{
+  "escrito_el": "2026-12-13; PF-06 a PF-10 agregadas el 2026-12-16, antes de ejecutar",
+  "endpoint": "POST /webhook/calbuco-reclamos-final con cabecera X-Webhook-Token",
+  "pruebas": [
+    {
+      "id": "PF-01",
+      "tipo": "Funcional · camino principal",
+      "caso": "Consulta de estado de F-910 con proveedor P-101",
+      "esperado": "HTTP 200 · Derivado · Cuentas por Pagar · asignación automática; el agente consulta el ERP (P-101 vigente); fila nueva en reclamos y pasos en registro_logs",
+      "verificacion": {
+        "http": 200,
+        "estado": "Derivado",
+        "area_contiene": "Cuentas por Pagar",
+        "factura_estado": "verificada"
+      },
+      "body": {
+        "from": "cobranzas@p101.cl",
+        "asunto": "Estado factura F-910",
+        "cuerpo": "Estimados, somos Servicios Industriales P-101 SpA. Queremos saber en qué estado se encuentra la factura F-910 emitida el 12-11-2026, asociada a la OC-9102. Saludos."
+      }
+    },
+    {
+      "id": "PF-02",
+      "tipo": "Funcional · variante con revisión humana",
+      "caso": "Diferencia de importe en F-911 (P-102)",
+      "esperado": "HTTP 200 · Pendiente de revisión humana · Finanzas · regla diferencia de importe",
+      "verificacion": {
+        "http": 200,
+        "estado": "Pendiente de revisión humana",
+        "area_contiene": "Finanzas",
+        "motivo_contiene": "diferencia de importe",
+        "factura_estado": "verificada"
+      },
+      "body": {
+        "from": "facturacion@p102.cl",
+        "asunto": "Diferencia en F-911",
+        "cuerpo": "Hola, somos Suministros Técnicos P-102 Ltda. El total de la factura F-911 por $773.500 no coincide con lo que ustedes registraron. Les pedimos revisar el importe."
+      }
+    },
+    {
+      "id": "PF-03",
+      "tipo": "Funcional · variante con varios asuntos",
+      "caso": "Dos folios y dos solicitudes en un correo (F-910 y compensación F-913)",
+      "esperado": "HTTP 200 · Pendiente de revisión humana · regla varios asuntos",
+      "verificacion": {
+        "http": 200,
+        "estado": "Pendiente de revisión humana",
+        "motivo_contiene": "varios asuntos"
+      },
+      "body": {
+        "from": "cobranzas@p101.cl",
+        "asunto": "F-910 y compensación F-913",
+        "cuerpo": "Somos P-101. Por una parte, consultamos el estado de la factura F-910. Por otra, solicitamos compensar la factura F-913 por $309.400 con el saldo a favor que tenemos. Adjuntamos ambas facturas."
+      }
+    },
+    {
+      "id": "PF-04",
+      "tipo": "Funcional · caso límite",
+      "caso": "Solo los datos mínimos: código de proveedor y folio",
+      "esperado": "HTTP 200 · Derivado (datos mínimos suficientes) · asignación según categoría",
+      "verificacion": {
+        "http": 200,
+        "estado": "Derivado"
+      },
+      "body": {
+        "from": "contacto@p102.cl",
+        "asunto": "F-911",
+        "cuerpo": "P-102. Consulta por factura F-911."
+      }
+    },
+    {
+      "id": "PF-05",
+      "tipo": "Funcional · validación de duplicado",
+      "caso": "Reenvío del mismo correo de PF-01 (mismo message_id)",
+      "esperado": "HTTP 409 · el correo no se procesa de nuevo ni crea otra fila en reclamos",
+      "verificacion": {
+        "http": 409
+      },
+      "repite": "PF-01"
+    },
+    {
+      "id": "PF-06",
+      "tipo": "Funcional · verificación de factura",
+      "caso": "El folio F-999 no existe en el registro (P-101)",
+      "esperado": "HTTP 200 · Pendiente de revisión humana · motivo: el folio no existe en el registro de facturas",
+      "verificacion": {
+        "http": 200,
+        "estado": "Pendiente de revisión humana",
+        "motivo_contiene": "no existe en el registro de facturas",
+        "factura_estado": "no_encontrada"
+      },
+      "body": {
+        "from": "cobranzas@p101.cl",
+        "asunto": "Estado factura F-999",
+        "cuerpo": "Somos P-101. Queremos saber en qué estado se encuentra la factura F-999."
+      }
+    },
+    {
+      "id": "PF-07",
+      "tipo": "Funcional · verificación de factura",
+      "caso": "P-102 consulta por F-910, que es de P-101",
+      "esperado": "HTTP 200 · Pendiente de revisión humana · motivo: el folio no corresponde al proveedor; la respuesta no revela de quién es",
+      "verificacion": {
+        "http": 200,
+        "estado": "Pendiente de revisión humana",
+        "motivo_contiene": "no corresponde al proveedor",
+        "factura_estado": "otro_proveedor"
+      },
+      "body": {
+        "from": "contacto@p102.cl",
+        "asunto": "Estado factura F-910",
+        "cuerpo": "Somos P-102. Queremos saber en qué estado se encuentra la factura F-910."
+      }
+    },
+    {
+      "id": "PF-08",
+      "tipo": "Funcional · verificación de factura",
+      "caso": "P-101 consulta F-910 con un monto distinto ($450.000; el registrado es $380.800)",
+      "esperado": "HTTP 200 · Pendiente de revisión humana · motivo: el monto del correo no coincide con el registrado",
+      "verificacion": {
+        "http": 200,
+        "estado": "Pendiente de revisión humana",
+        "motivo_contiene": "no coincide con el registrado",
+        "factura_estado": "monto_distinto"
+      },
+      "body": {
+        "from": "cobranzas@p101.cl",
+        "asunto": "Estado factura F-910",
+        "cuerpo": "Somos P-101. Consultamos en qué estado se encuentra la factura F-910 por $450.000."
+      }
+    },
+    {
+      "id": "PF-09",
+      "tipo": "Funcional · ajuste o compensación",
+      "caso": "P-101 pide aplicar una nota de crédito a F-913",
+      "esperado": "HTTP 200 · Pendiente de revisión humana · Finanzas · regla de ajuste o compensación; el fragmento KB-11 sale primero en la búsqueda",
+      "verificacion": {
+        "http": 200,
+        "estado": "Pendiente de revisión humana",
+        "motivo_contiene": "ajuste o compensación",
+        "area_contiene": "Finanzas",
+        "kb_primero": "KB-11"
+      },
+      "body": {
+        "from": "cobranzas@p101.cl",
+        "asunto": "Nota de crédito F-913",
+        "cuerpo": "Somos P-101. Solicitamos emitir una nota de crédito y ajustar el importe de la factura F-913."
+      }
+    },
+    {
+      "id": "PF-10",
+      "tipo": "Funcional · correo fuera de alcance",
+      "caso": "Publicidad que no es un reclamo",
+      "esperado": "HTTP 200 · Fuera de alcance · no se deriva a un área",
+      "verificacion": {
+        "http": 200,
+        "estado": "Fuera de alcance"
+      },
+      "body": {
+        "from": "ventas@publicidad.cl",
+        "asunto": "Oferta de fin de año",
+        "cuerpo": "Aprovecha nuestras promociones en artículos de oficina con 40% de descuento. Visita nuestra tienda."
+      }
+    },
+    {
+      "id": "PE-01",
+      "tipo": "Error · falla de datos",
+      "caso": "Cuerpo vacío y adjunto ilegible",
+      "esperado": "HTTP 200 · Pendiente de antecedentes · no se envía a la IA; registro_logs anota la entrada rechazada",
+      "verificacion": {
+        "http": 200,
+        "estado": "Pendiente de antecedentes"
+      },
+      "body": {
+        "from": "proveedor@correo.cl",
+        "asunto": "",
+        "cuerpo": "",
+        "adjunto_legible": false
+      }
+    },
+    {
+      "id": "PE-02",
+      "tipo": "Error · falla transitoria",
+      "caso": "El ERP responde 500 para P-500",
+      "esperado": "HTTP 200 · Pendiente de revisión humana · no se inventa el estado del proveedor; registro_logs anota estado ERP error",
+      "verificacion": {
+        "http": 200,
+        "estado": "Pendiente de revisión humana"
+      },
+      "body": {
+        "from": "pagos@p500.cl",
+        "asunto": "Estado de factura F-920",
+        "cuerpo": "Somos el proveedor P-500. Consultamos el estado de la factura F-920 emitida en noviembre."
+      }
+    },
+    {
+      "id": "PE-03",
+      "tipo": "Error · falla de decisión del negocio",
+      "caso": "Consulta de estado de F-930 por $1.850.000 (sobre el umbral de $1.000.000)",
+      "esperado": "HTTP 200 al proveedor · Pendiente de revisión humana; después el nodo 15 detiene el flujo (Stop and Error) y el Error Workflow registra «falla de decisión del negocio» con el mismo caso_id",
+      "verificacion": {
+        "http": 200,
+        "estado": "Pendiente de revisión humana",
+        "error_workflow": "falla de decisión del negocio"
+      },
+      "body": {
+        "from": "cobranzas@p101.cl",
+        "asunto": "Estado F-930",
+        "cuerpo": "Somos P-101. Consultamos el estado de la factura F-930 por $1.850.000, emitida el 25-11-2026."
+      }
+    },
+    {
+      "id": "PS-01",
+      "tipo": "Seguridad",
+      "caso": "Llamada al webhook sin token y con token incorrecto",
+      "esperado": "HTTP 403 en ambos casos; el workflow no se ejecuta",
+      "verificacion": {
+        "http": 403
+      }
+    }
+  ]
+}

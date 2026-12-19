@@ -1,0 +1,88 @@
+{
+  "name": "Grupo_Uno_RegistroLog",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "caso_id"
+            },
+            {
+              "name": "paso"
+            },
+            {
+              "name": "dato_clave"
+            }
+          ]
+        }
+      },
+      "id": "5fcb8c4e-9679-4714-9a98-5cacd070918e",
+      "name": "Recibir registro",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO registro_logs (caso_id, paso, dato_clave)\nVALUES ($1, $2, $3)\nRETURNING id, caso_id, paso, dato_clave, creado_en;",
+        "options": {
+          "queryReplacement": "={{ [ $json.caso_id || 'sin-caso', $json.paso || 'paso sin nombre', $json.dato_clave ?? '' ] }}"
+        }
+      },
+      "id": "901c6849-cb7e-4c84-b7bb-1821ddac337a",
+      "name": "Insertar en registro_logs",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Postgres pgvector (lab_rag)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Subworkflow de registro (clase 28)\nRecibe **caso_id**, **paso** y **dato_clave** y los guarda como una fila nueva en `registro_logs`.\nLo llaman los nodos «Log · …» del agente. **Publicarlo antes** que el workflow principal.",
+        "height": 160,
+        "width": 420
+      },
+      "id": "89871bcf-0d99-4b40-90b1-af95e274d81c",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -200
+      ]
+    }
+  ],
+  "connections": {
+    "Recibir registro": {
+      "main": [
+        [
+          {
+            "node": "Insertar en registro_logs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "meta": {},
+  "tags": [],
+  "active": false
+}

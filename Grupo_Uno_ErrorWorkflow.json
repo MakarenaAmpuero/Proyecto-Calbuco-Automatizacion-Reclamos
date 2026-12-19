@@ -1,0 +1,97 @@
+{
+  "name": "Grupo_Uno_ErrorWorkflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "5f34be0c-9bfa-414a-aa12-f1d44a34962f",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Clasifica la falla en las tres categorías de la ruta de error y recupera el caso\nconst e = $input.first().json;\nconst msg = String(e.execution?.error?.message ?? e.execution?.error?.description ?? 'sin mensaje');\nconst nodo = String(e.execution?.lastNodeExecuted ?? 'nodo desconocido');\nconst ejec = String(e.execution?.id ?? '');\nconst m = msg.match(/^\\[([^\\]]+)\\]/);          // [MSG-X1] ... lo antepone el Stop and Error\nlet paso;\nif (nodo === '15. Detener por regla de negocio') {\n  paso = 'falla de decisión del negocio';\n} else if (/violates|invalid input|null value|could not be found|no encontrado|404|400|JSON/i.test(msg)) {\n  paso = 'falla de datos';\n} else if (/429|50\\d|timeout|timed out|ECONN|ETIMEDOUT|ENOTFOUND|socket|rate limit|too many|unavailable|service|network/i.test(msg)) {\n  paso = 'falla transitoria';\n} else {\n  paso = 'falla no clasificada';\n}\nreturn [{ json: {\n  caso_id: m ? m[1] : '',\n  ejec,\n  paso,\n  dato_clave: (nodo + ': ' + msg).slice(0, 300),\n  flujo: e.workflow?.name ?? '',\n} }];"
+      },
+      "id": "c37abee5-945a-4580-87ba-54615d680e7f",
+      "name": "Clasificar falla y recuperar caso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO registro_logs (caso_id, paso, dato_clave)\nVALUES (\n  COALESCE(\n    NULLIF($1, ''),\n    (SELECT caso_id FROM registro_logs WHERE dato_clave LIKE '%ejec ' || $2 ORDER BY id LIMIT 1),\n    'ejec-' || $2\n  ),\n  $3,\n  $4 || ' | ejec ' || $2\n)\nRETURNING id, caso_id, paso, dato_clave, creado_en;",
+        "options": {
+          "queryReplacement": "={{ [ $json.caso_id, $json.ejec, $json.paso, $json.dato_clave ] }}"
+        }
+      },
+      "id": "3fb646fb-98b1-4d80-8c81-67d12d9488a4",
+      "name": "Registrar falla en registro_logs",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        480,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Postgres pgvector (lab_rag)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Error Workflow del proyecto (clase 28)\n1. **Falla transitoria**: 429/5xx/timeout que agotó los reintentos.\n2. **Falla de datos**: dato inválido (constraint, 404, JSON).\n3. **Falla de decisión del negocio**: el nodo «15. Detener por regla de negocio».\nEl `caso_id` sale del mensaje `[MSG-…]` o, si no viene, del primer log de la ejecución (`ejec N`).",
+        "height": 200,
+        "width": 520
+      },
+      "id": "3e175ad3-db61-4266-b669-fe6cff6acec3",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -240
+      ]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Clasificar falla y recuperar caso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clasificar falla y recuperar caso": {
+      "main": [
+        [
+          {
+            "node": "Registrar falla en registro_logs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {},
+  "tags": [],
+  "active": false
+}

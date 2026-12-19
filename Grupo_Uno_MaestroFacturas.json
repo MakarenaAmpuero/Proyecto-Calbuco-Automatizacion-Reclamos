@@ -1,0 +1,88 @@
+{
+  "name": "Grupo_Uno_MaestroFacturas",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f29bb230-7e71-5bce-8581-a09bb86ca40e",
+      "name": "Iniciar carga",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Registro SIMULADO de facturas de Calbuco. Folio, proveedor, fechas, orden de compra y\n-- monto salen de las facturas del Caso D (REC-01 a REC-04). El estado es un supuesto del\n-- laboratorio. F-912 no identifica al emisor, por eso queda sin proveedor.\nCREATE TABLE IF NOT EXISTS facturas (\n    folio             VARCHAR(20)   PRIMARY KEY,\n    proveedor         VARCHAR(20),\n    razon_social      VARCHAR(120),\n    orden_compra      VARCHAR(20),\n    fecha_emision     DATE          NOT NULL,\n    fecha_vencimiento DATE          NOT NULL,\n    monto_total       NUMERIC(14,0) NOT NULL CHECK (monto_total > 0),\n    estado_registro   VARCHAR(30)   NOT NULL DEFAULT 'registrada'\n);\nINSERT INTO facturas (folio, proveedor, razon_social, orden_compra, fecha_emision, fecha_vencimiento, monto_total) VALUES\n  ('F-910', 'P-101', 'Servicios Industriales P-101 SpA', 'OC-9102', '2026-11-12', '2026-12-12', 380800),\n  ('F-911', 'P-102', 'Suministros Técnicos P-102 Ltda.',  'OC-9114', '2026-11-15', '2026-12-15', 773500),\n  ('F-912', NULL,    NULL,                               'OC-9122', '2026-11-20', '2026-12-20', 452200),\n  ('F-913', 'P-101', 'Servicios Industriales P-101 SpA', 'OC-9130', '2026-11-18', '2026-12-18', 309400)\nON CONFLICT (folio) DO NOTHING;\n-- Resultado de la verificación en cada caso: verificada | no_encontrada | otro_proveedor |\n-- monto_distinto | sin_proveedor | error | no_consultada\nALTER TABLE reclamos ADD COLUMN IF NOT EXISTS factura_estado TEXT;\n",
+        "options": {}
+      },
+      "id": "9b9b88c7-5d6f-55ab-9c93-00a7a2d13084",
+      "name": "Crear y cargar facturas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Postgres pgvector (lab_rag)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT folio, proveedor, monto_total, estado_registro FROM facturas ORDER BY folio;",
+        "options": {}
+      },
+      "id": "a2aafa64-b8b0-5c3a-83da-6a53415b8f05",
+      "name": "Verificar carga",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Postgres pgvector (lab_rag)"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    }
+  ],
+  "connections": {
+    "Iniciar carga": {
+      "main": [
+        [
+          {
+            "node": "Crear y cargar facturas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear y cargar facturas": {
+      "main": [
+        [
+          {
+            "node": "Verificar carga",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

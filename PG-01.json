@@ -1,0 +1,29 @@
+{
+  "prueba": "PG-01 · correo real por Gmail",
+  "grupo": "Grupo Uno · Andrea Vásquez, Claudia Barahona, Makarena Ampuero y Wilson Navarrete",
+  "ejecucion_n8n": 635,
+  "modo": "Gmail Trigger",
+  "inicio_utc": "2026-12-17T00:59:45.349Z",
+  "termino_utc": "2026-12-17T00:59:54.240Z",
+  "estado_ejecucion": "success",
+  "correo": {
+    "fecha_utc": "2026-12-17T00:59:18.000Z",
+    "asunto": "Diferencia en factura F-911",
+    "cuerpo": "Somos P-102. El total de la factura F-911 por $773.500 no coincide con lo registrado. Les pedimos revisar el importe"
+  },
+  "respondido_por_gmail": true,
+  "guardado_en_reclamos": {"caso_id": "1a28182eee9de412", "estado": "Pendiente de revisión humana", "area_responsable": "Finanzas"},
+  "respuesta": {
+    "estado": "Pendiente de revisión humana",
+    "decision": "DERIVAR_A_PERSONA",
+    "area_responsable": "Finanzas",
+    "motivo_derivacion": "Regla de negocio: diferencia de importe (decide Finanzas)",
+    "categoria": "diferencia_importe",
+    "proveedor": "P-102",
+    "folios": ["F-911"],
+    "monto_reclamado": 773500,
+    "datos_comprobados": "ERP: proveedor P-102 existe y está vigente. No se verificó el importe de la factura F-911. Registro de facturas: F-911 existe y corresponde al proveedor.",
+    "evidencia": {"erp_ok": true, "kb_recuperados": [{"codigo": "KB-09", "distancia": 0.304}, {"codigo": "KB-01", "distancia": 0.3413}, {"codigo": "KB-02", "distancia": 0.3472}], "factura_estado": "verificada", "umbral_distancia": 0.38},
+    "respuesta_proveedor": "Su solicitud fue registrada y derivada al área responsable para su revisión. Esta confirmación no implica que el reclamo haya sido aprobado o resuelto."
+  }
+}
