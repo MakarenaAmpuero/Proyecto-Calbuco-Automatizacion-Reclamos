@@ -2,7 +2,7 @@
 
 **Grupo Uno:** Andrea Vásquez, Claudia Barahona, Makarena Ampuero y Wilson Navarrete · Bootcamp Agentes IA, Skillnest / Banco de Chile · Diciembre de 2026
 
-**Qué hace.** Recibe reclamos por Gmail, los clasifica con IA usando las políticas del caso, verifica al proveedor en el ERP y la factura en un registro, asigna el área y responde en el mismo hilo. Las decisiones sobre dinero, los datos que no calzan y los casos dudosos pasan a una persona. Cada caso, paso y falla queda en PostgreSQL con el mismo número.
+**Qué hace.**  Recibe reclamos por Gmail, los clasifica con IA usando las políticas del caso, verifica al proveedor en el ERP y la factura en un registro, asigna el área, responde en el mismo hilo y avisa por correo al área responsable. Las decisiones sobre dinero, los datos que no calzan y los casos dudosos pasan a una persona. Cada caso, paso y falla queda en PostgreSQL con el mismo número.
 
 **Instalar en cuatro pasos** (detalle y comandos exactos en [DOCUMENTACION.md](DOCUMENTACION.md), sección 3)
 
