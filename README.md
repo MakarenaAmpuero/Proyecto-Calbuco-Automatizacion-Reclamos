@@ -11,7 +11,7 @@
 3. Importar y ejecutar `base-conocimiento/Grupo_Uno_CargaBaseConocimiento.json`.
 4. Importar y publicar, en orden: `Grupo_Uno_RegistroLog`, `Grupo_Uno_ErrorWorkflow` y `Grupo_Uno_AgenteFinal`.
 
-**Probar.** `python3 pruebas/Grupo_Uno_ejecutar_pruebas.py` corre 14 pruebas y guarda la evidencia. Última corrida: 14 de 14 coinciden, 16-12-2026 ([resumen](pruebas/corrida_20261216-170512/00_resumen.md)). El correo real por Gmail (PG-01) también cumple.
+**Probar.** `python3 pruebas/Grupo_Uno_ejecutar_pruebas.py` corre 14 pruebas y guarda la evidencia. Última corrida: 14 de 14 coinciden, 19-12-2026 (resumen). El correo real por Gmail también cumple: el 19-12 el proveedor recibió respuesta en el mismo hilo y Cuentas por Pagar el aviso interno, ambos en menos de un minuto.
 
 | **Carpeta o archivo** | **Contenido** |
 |---|---|
